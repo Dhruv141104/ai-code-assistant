@@ -1,0 +1,58 @@
+<h1>Analyze Code</h1>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+
+  <div class="field">
+    <label for="language">Programming language</label>
+    <select id="language" formControlName="programmingLanguage">
+      @for (lang of languages; track lang) {
+        <option [value]="lang">{{ lang }}</option>
+      }
+    </select>
+    @if (invalid('programmingLanguage')) {
+      <p class="field-error">Programming language is required (max 50 characters).</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="code">Source code</label>
+    <textarea id="code" formControlName="sourceCode" rows="14" spellcheck="false"
+              placeholder="Paste your code here..."></textarea>
+    <div class="counter">{{ form.controls.sourceCode.value.length }} / 20000</div>
+    @if (invalid('sourceCode')) {
+      <p class="field-error">
+        @if (form.controls.sourceCode.hasError('maxlength')) {
+          Source code must be at most 20000 characters.
+        } @else {
+          Source code must not be empty.
+        }
+      </p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="description">Problem description (optional)</label>
+    <input id="description" type="text" formControlName="problemDescription"
+           placeholder="What is this code supposed to do?">
+    @if (invalid('problemDescription')) {
+      <p class="field-error">Description must be at most 2000 characters.</p>
+    }
+  </div>
+
+  <div class="field">
+    <label for="error">Error message (optional)</label>
+    <textarea id="error" formControlName="errorMessage" rows="4" spellcheck="false"
+              placeholder="Paste the error or stack trace, if any..."></textarea>
+    @if (invalid('errorMessage')) {
+      <p class="field-error">Error message must be at most 5000 characters.</p>
+    }
+  </div>
+
+  <button type="submit" class="primary" [disabled]="saving()">
+    {{ saving() ? 'Saving...' : 'Save submission' }}
+  </button>
+</form>
+
+@if (errorMessage()) {
+  <div class="error">{{ errorMessage() }}</div>
+}

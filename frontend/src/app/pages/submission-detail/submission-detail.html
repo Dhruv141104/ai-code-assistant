@@ -1,0 +1,204 @@
+<a routerLink="/history" class="back">&larr; Back to history</a>
+
+@if (loading()) {
+  <p class="info">Loading submission...</p>
+} @else if (errorMessage()) {
+  <div class="error">
+    <p>{{ errorMessage() }}</p>
+    <button type="button" (click)="load()">Try again</button>
+  </div>
+} @else {
+  @if (submission(); as s) {
+    <h1>Submission #{{ s.id }}</h1>
+
+    <section class="panel">
+      <div class="meta">
+        <span class="chip">{{ s.programmingLanguage }}</span>
+        <span class="muted">Submitted {{ s.createdAt | date: 'medium' }}</span>
+      </div>
+
+      @if (s.problemDescription) {
+        <h2>Problem description</h2>
+        <p>{{ s.problemDescription }}</p>
+      }
+
+      @if (s.errorMessage) {
+        <h2>Error message</h2>
+        <pre class="code error-code">{{ s.errorMessage }}</pre>
+      }
+
+      <h2>Source code</h2>
+      <pre class="code">{{ s.sourceCode }}</pre>
+    </section>
+
+    <section class="panel">
+      <h2>Run AI</h2>
+      <div class="actions">
+        <button type="button" class="action analyze" [disabled]="running() !== null" (click)="run('ANALYSIS')">
+          {{ running() === 'ANALYSIS' ? 'Analyzing...' : 'Analyze' }}
+        </button>
+        <button type="button" class="action debug" [disabled]="running() !== null" (click)="run('DEBUG')">
+          {{ running() === 'DEBUG' ? 'Debugging...' : 'Debug' }}
+        </button>
+        <button type="button" class="action optimize" [disabled]="running() !== null" (click)="run('OPTIMIZATION')">
+          {{ running() === 'OPTIMIZATION' ? 'Optimizing...' : 'Optimize' }}
+        </button>
+      </div>
+
+      @if (running()) {
+        <p class="info">The AI is working. This usually takes 5 to 20 seconds. Please wait...</p>
+      }
+      @if (actionError()) {
+        <div class="error">{{ actionError() }}</div>
+      }
+    </section>
+
+    <section class="panel">
+      <h2>Results ({{ s.analysisResults.length }})</h2>
+
+      @if (s.analysisResults.length === 0) {
+        <p class="muted">No analysis has been run for this submission yet.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Time complexity</th>
+              <th>Space complexity</th>
+              <th>Score</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of sortedResults(s); track r.id) {
+              <tr [class.selected]="r.id === selectedId()">
+                <td><span class="badge" [attr.data-type]="r.analysisType">{{ r.analysisType }}</span></td>
+                <td>{{ r.createdAt | date: 'medium' }}</td>
+                <td>{{ r.timeComplexity ?? '-' }}</td>
+                <td>{{ r.spaceComplexity ?? '-' }}</td>
+                <td>{{ r.qualityScore ?? '-' }}</td>
+                <td><button type="button" class="view" (click)="select(r.id)">View</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    @if (selected(); as sel) {
+      <section class="panel result">
+        <h2>
+          <span class="badge" [attr.data-type]="sel.analysisType">{{ sel.analysisType }}</span>
+          result #{{ sel.id }}
+        </h2>
+
+        @if (asAnalysis(sel); as a) {
+          <div class="stats">
+            <div class="stat"><span class="stat-label">Quality score</span><span class="stat-value">{{ a.qualityScore ?? '-' }}</span></div>
+            <div class="stat"><span class="stat-label">Time complexity</span><span class="stat-value">{{ a.timeComplexity ?? '-' }}</span></div>
+            <div class="stat"><span class="stat-label">Space complexity</span><span class="stat-value">{{ a.spaceComplexity ?? '-' }}</span></div>
+          </div>
+
+          @if (a.summary) {
+            <h3>Summary</h3>
+            <p>{{ a.summary }}</p>
+          }
+
+          @for (group of issueGroups(a); track group.title) {
+            <h3>{{ group.title }}</h3>
+            @for (issue of group.items; track $index) {
+              <div class="issue">
+                <div class="issue-head">
+                  <strong>{{ issue.title }}</strong>
+                  <span class="severity" [attr.data-severity]="issue.severity">{{ issue.severity }}</span>
+                </div>
+                <p>{{ issue.description }}</p>
+              </div>
+            }
+          } @empty {
+            <p class="muted">No bugs, quality, performance or security issues were reported.</p>
+          }
+
+          @if (a.suggestions.length > 0) {
+            <h3>Suggestions</h3>
+            <ul>
+              @for (suggestion of a.suggestions; track $index) {
+                <li>{{ suggestion }}</li>
+              }
+            </ul>
+          }
+        }
+
+        @if (asDebug(sel); as d) {
+          @if (d.errorExplanation) {
+            <h3>Error explanation</h3>
+            <p>{{ d.errorExplanation }}</p>
+          }
+          @if (d.possibleCause) {
+            <h3>Possible cause</h3>
+            <p>{{ d.possibleCause }}</p>
+          }
+          @if (d.problematicSection) {
+            <h3>Problematic section</h3>
+            <pre class="code error-code">{{ d.problematicSection }}</pre>
+          }
+          @if (d.suggestedFix) {
+            <h3>Suggested fix</h3>
+            <p>{{ d.suggestedFix }}</p>
+          }
+          @if (d.fixedCode) {
+            <h3>Fixed code</h3>
+            <pre class="code">{{ d.fixedCode }}</pre>
+          }
+          @if (d.whyFixWorks) {
+            <h3>Why the fix works</h3>
+            <p>{{ d.whyFixWorks }}</p>
+          }
+        }
+
+        @if (asOptimization(sel); as o) {
+          @if (o.identifiedProblem) {
+            <h3>Identified problem</h3>
+            <p>{{ o.identifiedProblem }}</p>
+          }
+          @if (o.optimizedApproach) {
+            <h3>Optimized approach</h3>
+            <p>{{ o.optimizedApproach }}</p>
+          }
+
+          <h3>Complexity comparison</h3>
+          <table class="compare-table">
+            <thead>
+              <tr><th></th><th>Original</th><th>Optimized</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Time</td><td>{{ o.originalTimeComplexity ?? '-' }}</td><td>{{ o.optimizedTimeComplexity ?? '-' }}</td></tr>
+              <tr><td>Space</td><td>{{ o.originalSpaceComplexity ?? '-' }}</td><td>{{ o.optimizedSpaceComplexity ?? '-' }}</td></tr>
+            </tbody>
+          </table>
+
+          <div class="code-compare">
+            <div>
+              <h3>Original code</h3>
+              <pre class="code">{{ s.sourceCode }}</pre>
+            </div>
+            <div>
+              <h3>Optimized code</h3>
+              <pre class="code">{{ o.optimizedCode ?? '(none)' }}</pre>
+            </div>
+          </div>
+
+          @if (o.explanation) {
+            <h3>Explanation</h3>
+            <p>{{ o.explanation }}</p>
+          }
+        }
+
+        @if (!sel.result) {
+          <p class="muted">No details were stored for this result.</p>
+        }
+      </section>
+    }
+  }
+}

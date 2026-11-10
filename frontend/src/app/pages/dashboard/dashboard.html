@@ -1,0 +1,74 @@
+<h1>Dashboard</h1>
+
+@if (loading()) {
+  <p class="info">Loading statistics...</p>
+} @else if (errorMessage()) {
+  <div class="error">
+    <p>{{ errorMessage() }}</p>
+    <button type="button" (click)="load()">Try again</button>
+  </div>
+} @else {
+  @if (stats(); as s) {
+    <section class="cards">
+      <div class="card">
+        <span class="card-label">Total submissions</span>
+        <span class="card-value">{{ s.totalSubmissions }}</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Total analyses</span>
+        <span class="card-value">{{ s.totalAnalyses }}</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Average quality score</span>
+        <span class="card-value">{{ s.averageQualityScore ?? '-' }}</span>
+      </div>
+    </section>
+
+    <section class="panels">
+      <div class="panel">
+        <h2>Analyses by type</h2>
+        @for (item of s.analysesByType; track item.label) {
+          <div class="bar-row">
+            <span class="bar-label">{{ item.label }}</span>
+            <div class="bar-track">
+              <div class="bar-fill" [style.width.%]="barWidth(item, s.analysesByType)"></div>
+            </div>
+            <span class="bar-count">{{ item.count }}</span>
+          </div>
+        } @empty {
+          <p class="info">No analyses yet.</p>
+        }
+      </div>
+
+      <div class="panel">
+        <h2>Submissions by language</h2>
+        @for (item of s.submissionsByLanguage; track item.label) {
+          <div class="bar-row">
+            <span class="bar-label">{{ item.label }}</span>
+            <div class="bar-track">
+              <div class="bar-fill" [style.width.%]="barWidth(item, s.submissionsByLanguage)"></div>
+            </div>
+            <span class="bar-count">{{ item.count }}</span>
+          </div>
+        } @empty {
+          <p class="info">No submissions yet.</p>
+        }
+      </div>
+
+      <div class="panel">
+        <h2>Time complexity (analyses)</h2>
+        @for (item of s.timeComplexityDistribution; track item.label) {
+          <div class="bar-row">
+            <span class="bar-label">{{ item.label }}</span>
+            <div class="bar-track">
+              <div class="bar-fill" [style.width.%]="barWidth(item, s.timeComplexityDistribution)"></div>
+            </div>
+            <span class="bar-count">{{ item.count }}</span>
+          </div>
+        } @empty {
+          <p class="info">No complexity data yet.</p>
+        }
+      </div>
+    </section>
+  }
+}
