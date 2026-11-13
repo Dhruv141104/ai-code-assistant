@@ -21,6 +21,50 @@ An AI-powered code debugging and optimization assistant. Paste your code, then g
 | Database | MySQL 8 |
 | AI | Google Gemini API, called over HTTP from Spring Boot |
 
+## Architecture
+
+```
+Angular (port 4200)  ->  Spring Boot REST API (port 8080)  ->  MySQL
+                                    |
+                                    +->  Gemini API (over HTTPS)
+```
+
+The backend follows a layered design:
+
+```
+Controller  ->  Service  ->  Repository  ->  MySQL
+   (HTTP)    (business logic,   (Spring Data
+              AI calls, mapping)    JPA)
+```
+
+- **Controllers** only handle HTTP: they receive requests and return responses.
+- **Services** hold the logic, including building prompts and parsing the AI's JSON answer.
+- **Repositories** are Spring Data JPA interfaces.
+- **DTOs** separate the API's JSON from the database entities, so entities are never exposed directly.
+- **`GeminiClient`** is the only class that knows about the Gemini API, so the provider can be swapped by changing one class.
+- A **global exception handler** turns every failure into a consistent JSON error with the right HTTP status.
+
+### Database
+
+- `code_submissions`: the submitted code, language, description and error message
+- `analysis_results`: one row per AI run (ANALYSIS, DEBUG or OPTIMIZATION), linked to a submission (one-to-many)
+
+## API endpoints
+
+| Method | URL | Purpose |
+|---|---|---|
+| GET | `/api/health` | Health check |
+| POST | `/api/submissions` | Create a submission |
+| GET | `/api/submissions?language=Java` | List submissions (summaries), optionally filtered |
+| GET | `/api/submissions/{id}` | One submission with its results |
+| DELETE | `/api/submissions/{id}` | Delete a submission and its results |
+| POST | `/api/submissions/{id}/analyze` | Run an AI code analysis |
+| POST | `/api/submissions/{id}/debug` | Run AI debugging |
+| POST | `/api/submissions/{id}/optimize` | Run AI optimization |
+| GET | `/api/stats` | Dashboard statistics |
+
+Errors use a consistent shape: `{ "timestamp", "status", "error", "message", "fieldErrors" }`.
+
 ## Status
 
 Authentication and user-specific history are planned. The application currently has no login.
