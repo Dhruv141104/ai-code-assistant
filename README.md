@@ -65,6 +65,79 @@ Controller  ->  Service  ->  Repository  ->  MySQL
 
 Errors use a consistent shape: `{ "timestamp", "status", "error", "message", "fieldErrors" }`.
 
+## Getting started
+
+### Prerequisites
+
+- Java 17
+- Node.js and npm (developed with Node 24; the Angular CLI is used through npm)
+- MySQL 8
+- A free Gemini API key from [Google AI Studio](https://aistudio.google.com)
+
+### 1. Create the database
+
+In MySQL (Workbench or the command line):
+
+```sql
+CREATE DATABASE ai_code_assistant_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+The tables are created automatically on the first start (`spring.jpa.hibernate.ddl-auto=update`, intended for development).
+
+### 2. Set the environment variables
+
+The application reads its secrets from environment variables, so nothing sensitive is stored in the repository.
+
+| Variable | Meaning |
+|---|---|
+| `DB_USERNAME` | MySQL user (defaults to `root`) |
+| `DB_PASSWORD` | MySQL password |
+| `GEMINI_API_KEY` | Your Gemini API key |
+
+Windows PowerShell (applies to the current terminal only):
+
+```powershell
+$env:DB_USERNAME="root"
+$env:DB_PASSWORD="your-mysql-password"
+$env:GEMINI_API_KEY="your-gemini-key"
+```
+
+macOS / Linux:
+
+```bash
+export DB_USERNAME=root
+export DB_PASSWORD=your-mysql-password
+export GEMINI_API_KEY=your-gemini-key
+```
+
+### 3. Run the backend
+
+In the project root, in the same terminal where you set the variables:
+
+```bash
+./mvnw spring-boot:run
+```
+
+On Windows PowerShell use `.\mvnw.cmd spring-boot:run`. The API starts on `http://localhost:8080`. Check `http://localhost:8080/api/health`.
+
+### 4. Run the frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+Open `http://localhost:4200`.
+
+### Configuration notes
+
+- The AI model name is `gemini.model` in `src/main/resources/application.properties`. Google retires models from time to time, so if the AI buttons fail with a "service rejected the request" error, check that the model is still available and update the setting.
+- The Gemini free tier has rate limits. When they are reached, the app shows a message and the other pages keep working.
+- The frontend calls the API at `http://localhost:8080/api`, set in `frontend/src/app/services/api.service.ts`. The backend allows requests from `http://localhost:4200` through `app.cors.allowed-origins`. Change both if you use different ports.
+
 ## Status
 
 Authentication and user-specific history are planned. The application currently has no login.
