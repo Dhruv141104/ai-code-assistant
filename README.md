@@ -12,6 +12,41 @@ An AI-powered code debugging and optimization assistant. Paste your code, then g
 - **Dashboard**: total submissions and analyses, average quality score, analyses by type, submissions by language and a time-complexity distribution
 - **Robust API**: input validation, consistent JSON error responses, timeouts and friendly messages for AI failures such as rate limits
 
+## Screenshots
+
+### Dashboard
+Totals, average quality score, and breakdowns by analysis type, language and time complexity.
+
+![Dashboard](docs/screenshots/01-dashboard.png)
+
+### Submit code
+Paste code with its language, an optional description and an optional error message.
+
+![Submit form, top](docs/screenshots/02-submit-part1.png)
+![Submit form, bottom](docs/screenshots/02-submit-part2.png)
+
+### History
+All past submissions, filterable by language.
+
+![History](docs/screenshots/03-history.png)
+
+### AI analysis
+Quality score, complexity, and issues grouped by bugs, quality, performance and security.
+
+![AI analysis result](docs/screenshots/04-analysis.png)
+
+### Debugging assistant
+Error explanation, likely cause, the problematic section and a corrected version.
+
+![Debug result, top](docs/screenshots/05-debug-part1.png)
+![Debug result, bottom](docs/screenshots/05-debug-part2.png)
+
+### Code optimization
+Before and after complexity, with the original and optimized code side by side.
+
+![Optimization result, top](docs/screenshots/06-optimize-part1.png)
+![Optimization result, bottom](docs/screenshots/06-optimize-part2.png)
+
 ## Tech stack
 
 | Layer | Technology |
